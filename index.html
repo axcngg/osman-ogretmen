@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" href="data:,">
-  <title>Osman Öğretmen - 2/C</title>
+  <title>OSMAN ÖĞRETMEN</title>
   <style>
     :root {
       --bg: #f4f7fb; --surface: #fff; --ink: #172033; --muted: #718096;
@@ -40,22 +40,20 @@
       width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 14px;
       background: var(--surface); color: var(--ink); box-shadow: 0 6px 16px rgba(27,39,66,.05);
     }
-    .hero {
-      position: relative; overflow: hidden; text-align: center; margin-bottom: 22px;
-      background: var(--surface); border: 1px solid var(--line); border-radius: 28px;
-      padding: 34px 22px 28px; box-shadow: var(--shadow);
+    .date-clock { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .date-card, .clock-card {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 164px; padding: 24px; text-align: center;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow);
     }
-    .hero:before {
-      content: "“"; position: absolute; left: 18px; top: -32px; font: 900 9rem Georgia, serif;
-      color: var(--red); opacity: .07;
+    .date-card small, .clock-card small {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: var(--red-soft); color: var(--red); font-size: .74rem;
+      font-weight: 800; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 14px;
     }
-    .eyebrow {
-      display: inline-flex; padding: 7px 12px; border-radius: 999px;
-      background: var(--red-soft); color: var(--red); font-size: .72rem;
-      font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
-    }
-    .hero h1 { margin: 14px 0 8px; font-size: clamp(1.55rem, 5vw, 2.55rem); line-height: 1.25; }
-    .hero p { margin: 0; color: var(--muted); }
+    .date-day { font-size: clamp(1.35rem, 3.8vw, 2rem); font-weight: 900; line-height: 1.2; }
+    .date-weekday { margin-top: 8px; color: var(--red); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+    .clock-time { font-size: clamp(2.4rem, 6vw, 3.6rem); font-weight: 900; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
     .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     .card {
       min-height: 128px; border: 1px solid var(--line); border-radius: 22px;
@@ -138,7 +136,8 @@
       .shell { padding: 16px 12px 40px; }
       .topbar { margin-bottom: 18px; }
       .brand span { display: none; }
-      .hero { border-radius: 22px; padding: 26px 14px 22px; }
+      .date-clock { gap: 10px; }
+      .date-card, .clock-card { min-height: 142px; padding: 18px 10px; border-radius: 18px; }
       .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
       .card { min-height: 118px; padding: 14px; border-radius: 18px; }
       .card-icon { width: 42px; height: 42px; }
@@ -155,12 +154,6 @@
       "MERVE KÜBRA DEMİR","MİRAÇ CEYLAN","MUSTAFA KAHRAMAN","MUHAMMED ASAF KILINÇ","ÖKKEŞ ÖZŞİMŞEK",
       "ÖMER FARUK CAN","ÖZGE DEMİR","SÜMEYYE BAYDİLLİ","YUSUF BEYAZ","AYA AHMET",
       "MUHAMMED MUSTAFA BAHAR","ABDULBAKİ HASSO","GÖZDE CATIN","HÜSEYİN UYGUR","MUHAMMED ALİ","MEYS CEBEL"
-    ];
-    const PROVERBS = [
-      "Damlaya damlaya göl olur.","Akıl akıldan üstündür.","Ağaç yaşken eğilir.",
-      "Bir elin nesi var, iki elin sesi var.","Ne ekersen onu biçersin.","Birlikten kuvvet doğar.",
-      "Görünen köy kılavuz istemez.","Sakla samanı, gelir zamanı.","Gülme komşuna, gelir başına.",
-      "Sabreden derviş muradına ermiş.","Emek olmadan yemek olmaz.","Dost acı söyler."
     ];
     const app = document.getElementById("app");
     const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
@@ -194,14 +187,27 @@
 
     function home() {
       app.innerHTML = ""; app.append(topbar());
-      const day = new Date(); const hero = $("section", "hero");
-      hero.append($("span", "eyebrow", "Günün Atasözü"), $("h1", "", PROVERBS[Math.floor(day / 86400000) % PROVERBS.length]));
-      hero.append($("p", "", day.toLocaleDateString("tr-TR", { weekday:"long", day:"numeric", month:"long", year:"numeric" })));
-      app.append(hero);
+      const day = new Date(), dateClock = $("div", "date-clock");
+      const dateCard = $("section", "date-card");
+      dateCard.append($("small", "", "Tarih"));
+      dateCard.append($("div", "date-day", day.toLocaleDateString("tr-TR", { day:"numeric", month:"long", year:"numeric" })));
+      dateCard.append($("div", "date-weekday", day.toLocaleDateString("tr-TR", { weekday:"long" })));
+      const clockCard = $("section", "clock-card");
+      clockCard.append($("small", "", "Saat"));
+      const clock = $("div", "clock-time");
+      clockCard.append(clock);
+      dateClock.append(dateCard, clockCard);
+      app.append(dateClock);
+      const updateClock = () => {
+        if (!clockCard.isConnected) { clearInterval(clockTimer); return; }
+        clock.textContent = new Date().toLocaleTimeString("tr-TR", { hour:"2-digit", minute:"2-digit" });
+      };
+      updateClock();
+      const clockTimer = setInterval(updateClock, 1000);
       const cards = [
-        ["nobet","🛡️","Nöbetçi Öğrenci","Rastgele seç ve takip et"],["okuma","🏆","Okuma Yarışması","Kelime sayılarını gir"],
-        ["davranis","⭐","Davranış Listesi","Yıldızları takip et"],["kronometre","⏱️","Kronometre","Süre ve geri sayım"],
-        ["cark","🎡","Sınıf Çarkı","Adil seçim yap"],["telsiz","📻","Sınıf Telsizi","Sesli bağlantı"]
+        ["nobet","🛡️","Nöbetçi Öğrenci Listesi","Nöbet sırasını görüntüle"],["okuma","🏆","Okuma Yarışması","Kelime sayılarını takip et"],
+        ["davranis","⭐","Öğrenci Davranış Listesi","Yıldızları takip et"],["kronometre","⏱️","Kronometre","Süreyi ölç"],
+        ["cark","🎡","Çark","Rastgele öğrenci seç"],["telsiz","📻","Sınıf Telsizi","Sesli bağlantı"]
       ];
       const grid = $("div", "grid");
       cards.forEach(([page, icon, title, desc]) => {
